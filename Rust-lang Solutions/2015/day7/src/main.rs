@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::fs;
 
+#[derive(Debug)]
 enum Expr<'a> {
     Value(&'a str),
     Not(&'a str),
@@ -50,24 +51,14 @@ fn try_eval(expr: &Expr, wires: &HashMap<&str, u16>) -> Option<u16> {
     Some(value)
 }
 
-fn main() {
-    println!("Advent of Code 2015, Day 7\n");
-
-/* 
-----------
-Part 1
-----------
-*/
-
-    let puzzle = fs::read_to_string("puzzle.txt").unwrap();
-    let circuit = parse(&puzzle);
-
+// move into function, to solve part 2
+fn run<'a>(circuit: &HashMap<&'a str, Expr<'a>>) -> HashMap<&'a str, u16> {
     let mut wires: HashMap<&str, u16> = HashMap::new();
 
     while wires.len() < circuit.len() {
         let before = wires.len();
 
-        for (&target, expr) in &circuit {
+        for (&target, expr) in circuit {
             if wires.contains_key(target) {
                 continue;
             }
@@ -80,13 +71,32 @@ Part 1
             panic!("no progress: some wires can never get a signal");
         }
     }
+    wires
+}
 
+fn main() {
+    println!("Advent of Code 2015, Day 7\n");
+
+/* 
+----------
+Part 1
+----------
+*/
+
+    let puzzle = fs::read_to_string("puzzle.txt").unwrap();
+    let circuit = parse(&puzzle);
+
+    let partOne = run(&circuit)["a"];
+    println!("part one solution: {}", partOne);
     
-    println!("a = {}", wires["a"]);
 /* 
 ----------
 Part 2
 ----------
 */
+    //println!("{:#?}", circuit);
+    circuit.insert("b", Expr::Const(partOne));
+    let partTwo = run(&circuit)["a"];
+    println!("part two solution: {}", partTwo)
 
 }
