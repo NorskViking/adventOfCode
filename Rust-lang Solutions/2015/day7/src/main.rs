@@ -3,6 +3,7 @@ use std::fs;
 
 #[derive(Debug)]
 enum Expr<'a> {
+    Const(u16),
     Value(&'a str),
     Not(&'a str),
     And(&'a str, &'a str),
@@ -41,6 +42,7 @@ fn signal(op: &str, wires: &HashMap<&str, u16>) -> Option<u16> {
 
 fn try_eval(expr: &Expr, wires: &HashMap<&str, u16>) -> Option<u16> {
     let value = match expr {
+        Expr::Const(n) => *n,
         Expr::Value(a)      => signal(a, wires)?,
         Expr::Not(a)        => !signal(a, wires)?,
         Expr::And(a, b)     => signal(a, wires)? & signal(b, wires)?,
@@ -83,11 +85,11 @@ Part 1
 ----------
 */
 
-    let puzzle = fs::read_to_string("puzzle.txt").unwrap();
+    let puzzle = fs::read_to_string("src/puzzle.txt").unwrap();
     let circuit = parse(&puzzle);
 
-    let partOne = run(&circuit)["a"];
-    println!("part one solution: {}", partOne);
+    let part_one = run(&circuit)["a"];
+    println!("part one solution: {}", part_one);
     
 /* 
 ----------
@@ -95,8 +97,9 @@ Part 2
 ----------
 */
     //println!("{:#?}", circuit);
-    circuit.insert("b", Expr::Const(partOne));
-    let partTwo = run(&circuit)["a"];
-    println!("part two solution: {}", partTwo)
+    let mut new_circuit = parse(&puzzle);
+    new_circuit.insert("b", Expr::Const(part_one));
+    let part_two = run(&new_circuit)["a"];
+    println!("part two solution: {}", part_two)
 
 }
