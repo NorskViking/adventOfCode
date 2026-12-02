@@ -4,7 +4,7 @@ const waypoints: string[] = readFileSync('input.txt', 'utf8').trim().split('');
 
 //console.log(lines);
 
-function distanceToNextWaypoint(current, next): number {
+function distanceToNextWaypoint(current: string, next: string): number {
     let distance: number = 0;
     switch (current) {
         case 'r':
@@ -103,6 +103,29 @@ function distanceToNextWaypoint(current, next): number {
     return distance;
 }
 
+function sortWaypoints(toSort: Array<string>) {
+    const order = ['r', 'v', 'b', 'g', 'y', 'o']
+    const rank = new Map(order.map((ch, i) => [ch, i]))
+
+    const sorted = [...toSort].sort((x, y) => rank.get(x)! - rank.get(y)!)
+
+    return sorted;
+    /*
+    let hash = {}
+
+    for (let point of toSort) {
+        if (!hash[point]) hash[point] = 0
+        hash[point]++
+    }
+
+    const hashToArray = Object.entries(hash);
+
+    return hashToArray;
+    */
+}
+
+// PART ONE
+
 let totalDistance: number = distanceToNextWaypoint('r', waypoints[0]);
 
 for (let i = 0; i < waypoints.length; i++) {
@@ -110,3 +133,14 @@ for (let i = 0; i < waypoints.length; i++) {
 }
 
 console.log("part one: " + totalDistance);
+
+// PART TWO
+
+let sortedProgram = sortWaypoints(waypoints);
+
+let sortedTotalDistance: number = distanceToNextWaypoint('r', sortedProgram[0]);
+for (let y = 0; y < sortedProgram.length; y++) {
+    sortedTotalDistance += distanceToNextWaypoint(sortedProgram[y], sortedProgram[y+1])
+}
+
+console.log("part two: " + sortedTotalDistance);
