@@ -13,11 +13,7 @@ for (let row = 0; row < lines.length; row++) {
     }
 }
 
-console.log(treeCoordinates.length);
-
 const treeMap = new Set(treeCoordinates.map(([x, y]) => `${x},${y}`))
-
-console.log(treeCoordinates.length + " " + treeMap.size)
 
 let squaresCounted: number = 0;
 
